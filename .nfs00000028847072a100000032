@@ -1,0 +1,182 @@
+# MNIST CNN Assignment
+
+## File structure
+
+```text
+mnist_cnn_assignment/
+├── main.py
+├── options.py
+├── model.py
+├── utils.py
+├── test.py
+└── README.md
+```
+
+## Task
+
+Train a CNN on the MNIST handwritten digit dataset using GPU, then test the trained model with an actual input digit image.
+
+---
+
+## Installation
+
+```bash
+pip install torch torchvision numpy pillow
+```
+
+---
+
+## 1. Train the CNN
+
+```bash
+python main.py \
+  --data_dir ./data \
+  --output_dir ./outputs \
+  --epochs 5 \
+  --batch_size 64 \
+  --lr 0.001 \
+  --save_model
+```
+
+After training, the best checkpoint is saved as:
+
+```text
+./outputs/best_model.pth
+```
+
+---
+
+## 2. Test with an actual input image
+
+Example:
+
+```bash
+python test.py \
+  --checkpoint_path ./outputs/best_model.pth \
+  --input_path ./sample_digits/7.png \
+  --output_dir ./test_outputs \
+  --save_preprocessed
+```
+
+The script outputs:
+
+- Predicted digit
+- Confidence score
+- Top-k predictions
+- Whether image inversion was applied
+- Optional 28x28 preprocessed input image
+
+---
+
+## Input image notes
+
+`test.py` accepts a normal image file such as:
+
+- PNG
+- JPEG
+- BMP
+
+It works best when:
+
+- One digit appears in the image
+- The digit is centered or clearly separated from the background
+- The background is bright and the digit is dark, or vice versa
+
+The script automatically tries to invert bright-background images into MNIST-like inputs.
+
+---
+
+## Useful inference options
+
+### Force inversion
+
+```bash
+python test.py \
+  --checkpoint_path ./outputs/best_model.pth \
+  --input_path ./sample_digits/7.png \
+  --invert yes
+```
+
+### Disable inversion
+
+```bash
+python test.py \
+  --checkpoint_path ./outputs/best_model.pth \
+  --input_path ./sample_digits/7.png \
+  --invert no
+```
+
+### Change foreground detection threshold
+
+```bash
+python test.py \
+  --checkpoint_path ./outputs/best_model.pth \
+  --input_path ./sample_digits/7.png \
+  --foreground_threshold 20
+```
+
+---
+
+## Parameters adjusted by command-line arguments
+
+### `main.py`
+
+- `--epochs`
+- `--batch_size`
+- `--lr`
+- `--data_dir`
+- `--output_dir`
+- `--seed`
+- `--num_workers`
+- `--save_model`
+
+### `test.py`
+
+- `--checkpoint_path`
+- `--input_path`
+- `--output_dir`
+- `--invert`
+- `--foreground_threshold`
+- `--topk`
+- `--save_preprocessed`
+
+---
+
+## Parameters changed by editing `model.py`
+
+```python
+CONV1_CHANNELS = 16
+CONV2_CHANNELS = 32
+KERNEL_SIZE = 3
+DROPOUT_RATE = 0.25
+FC_HIDDEN_DIM = 128
+```
+
+---
+
+## Suggested assignment experiments
+
+1. Compare learning rates:
+   - `0.01`
+   - `0.001`
+   - `0.0001`
+
+2. Compare batch sizes:
+   - `32`
+   - `64`
+   - `128`
+
+3. Modify `model.py`:
+   - Conv channels
+   - Kernel size
+   - Dropout rate
+   - Fully connected hidden dimension
+
+4. Test actual handwritten digit images using `test.py`.
+
+5. Discuss:
+   - Final test accuracy
+   - Training/test loss
+   - Training time per epoch
+   - Effect of model complexity
+   - Failure cases on actual input images
